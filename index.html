@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Viagens - Sistema Profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        /* ===== LOGIN SCREEN ===== */
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .login-container h1 {
+            color: #1e3c72;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-group {
+            text-align: left;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+        
+        .btn {
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(30, 60, 114, 0.3);
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        
+        .message-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .message-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        /* ===== MAIN APP ===== */
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: none;
+        }
+        
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .tab:hover {
+            background: white;
+            color: #1e3c72;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #1e3c72;
+            border-bottom: 3px solid #1e3c72;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding: 30px;
+            min-height: 500px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: #1e3c72;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #212529;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .form-section h3 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        /* Viagens Abertas */
+        .viagens-abertas {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .viagens-abertas h4 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        
+        .viagem-item {
+            background: white;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        /* Input Groups */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        /* Meal Selection */
+        .meal-selection {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .meal-option {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .meal-option label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* Cálculos */
+        .calculations {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #dee2e6;
+        }
+        
+        .calculation-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .calculation-row:last-child {
+            border-bottom: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .app-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .meal-selection {
+                flex-direction: column;
+            }
+        }
+        
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            color: #495057;
+        }
+        
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1e3c72;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div id="loginScreen" class="login-container">
+        <h1>🚗 Controle de Viagens</h1>
+        <div id="loginMessage" class="message"></div>
+        
+        <form id="loginForm" class="login-form">
+            <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" class="form-control" placeholder="admin@gmail.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">Senha</label>
+                <input type="password" id="loginPassword" class="form-control" placeholder="admin123" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <span id="loginButtonText">Entrar</span>
+                <span id="loginLoading" class="loading" style="display: none; margin-left: 10px;"></span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Aplicação Principal -->
+    <div id="appContainer" class="app-container">
+        <!-- Header -->
+        <div class="app-header">
+            <div>
+                <h2>Controle de Viagens</h2>
+                <p id="userWelcome">Bem-vindo!</p>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <div id="userName"></div>
+                    <div style="font-size: 12px; opacity: 0.8;" id="userCar"></div>
+                    <button class="logout-btn" onclick="logout()">Sair</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Abas -->
+        <div class="tabs">
+            <div class="tab active" onclick="openTab('dashboard')">
+                📊 Dashboard
+            </div>
+            <div class="tab" onclick="openTab('viagem')">
+                🚗 Viagem
+            </div>
+            <div class="tab" onclick="openTab('combustivel')">
+                ⛽ Combustível
+            </div>
+            <div class="tab" onclick="openTab('alimentacao')">
+                🍽️ Alimentação
+            </div>
+        </div>
+        
+        <!-- Dashboard -->
+        <div id="tab-dashboard" class="tab-content active">
+            <h3>📊 Dashboard</h3>
+            <div id="dashboardMessage" class="message"></div>
+            
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🚗</div>
+                    <div class="stat-value" id="statViagens">0</div>
+                    <div class="stat-label">Viagens Realizadas</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📏</div>
+                    <div class="stat-value" id="statKm">0 km</div>
+                    <div class="stat-label">Km Percorridos</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">⛽</div>
+                    <div class="stat-value" id="statCombustivel">R$ 0</div>
+                    <div class="stat-label">Gasto Combustível</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">🍽️</div>
+                    <div class="stat-value" id="statAlimentacao">R$ 0</div>
+                    <div class="stat-label">Gasto Alimentação</div>
+                </div>
+            </div>
+            
+            <div id="viagemAtualContainer" style="display: none;">
+                <div class="viagens-abertas">
+                    <h4>🎯 Viagem em Andamento</h4>
+                    <div id="viagemAtualInfo"></div>
+                    <button class="btn btn-primary" onclick="openTab('viagem')">Continuar Viagem</button>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h4>📋 Histórico Recente</h4>
+                <div id="historicoViagens" style="margin-top: 20px;">
+                    <p style="text-align: center; color: #666;">Carregando histórico...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Viagem -->
+        <div id="tab-viagem" class="tab-content">
+            <h3>🚗 Nova Viagem</h3>
+            <div id="viagemMessage" class="message"></div>
+            
+            <div id="viagensAbertasContainer" style="display: none;">
+                <div class="viagens-abertas">
+                    <h4>📋 Viagens Abertas</h4>
+                    <div id="viagensAbertasList"></div>
+                </div>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-section">
+                    <h4>📍 Iniciar Nova Viagem</h4>
+                    
+                    <div class="input-group">
+                        <label for="viagemOrigem">Cidade de Partida *</label>
+                        <input type="text" id="viagemOrigem" placeholder="Ex: Porto Velho">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="viagemDestino">Cidade de Destino *</label>
+                        <input type="text" id="viagemDestino" placeholder="Ex: Guajara Mirin">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="viagemKmInicial">Km Inicial do Carro *</label>
+                        <input type="number" id="viagemKmInicial" step="0.1" placeholder="Ex: 2000">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="viagemObservacoes">Observações</label>
+                        <input type="text" id="viagemObservacoes" placeholder="Detalhes da viagem...">
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="iniciarViagem()">
+                        <span id="iniciarViagemText">🚀 Iniciar Viagem</span>
+                        <span id="iniciarViagemLoading" class="loading" style="display: none; margin-left: 10px;"></span>
+                    </button>
+                </div>
+                
+                <div class="form-section">
+                    <h4>✅ Finalizar Viagem</h4>
+                    
+                    <div class="input-group">
+                        <label for="viagemFinalId">Selecionar Viagem</label>
+                        <select id="viagemFinalId" class="form-control">
+                            <option value="">Selecione uma viagem...</option>
+                        </select>
+                    </div>
+                    
+                    <div id="viagemFinalInfo" style="display: none; background: #e7f3ff; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+                        <p><strong>Origem:</strong> <span id="infoOrigem"></span></p>
+                        <p><strong>Destino:</strong> <span id="infoDestino"></span></p>
+                        <p><strong>Km Inicial:</strong> <span id="infoKmInicial"></span></p>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="viagemKmFinal">Km Final do Carro *</label>
+                        <input type="number" id="viagemKmFinal" step="0.1" placeholder="Ex: 2600">
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="finalizarViagem()">
+                        <span id="finalizarViagemText">✅ Finalizar Viagem</span>
+                        <span id="finalizarViagemLoading" class="loading" style="display: none; margin-left: 10px;"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Combustível -->
+        <div id="tab-combustivel" class="tab-content">
+            <h3>⛽ Registrar Abastecimento</h3>
+            <div id="combustivelMessage" class="message"></div>
+            
+            <div class="form-section" style="max-width: 500px; margin: 0 auto;">
+                <div class="input-group">
+                    <label for="combustivelPreco">Preço por Litro (R$) *</label>
+                    <input type="number" id="combustivelPreco" step="0.001" placeholder="Ex: 5.780">
+                </div>
+                
+                <div class="input-group">
+                    <label for="combustivelLitros">Litros Abastecidos *</label>
+                    <input type="number" id="combustivelLitros" step="0.1" placeholder="Ex: 20.0">
+                </div>
+                
+                <div class="calculations">
+                    <h4>💰 Cálculo</h4>
+                    <div class="calculation-row">
+                        <span>Preço por Litro:</span>
+                        <span id="calcPreco">R$ 0,000</span>
+                    </div>
+                    <div class="calculation-row">
+                        <span>Litros:</span>
+                        <span id="calcLitros">0,0 L</span>
+                    </div>
+                    <div class="calculation-row">
+                        <strong>Custo Total:</strong>
+                        <strong id="calcCustoTotal">R$ 0,00</strong>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="combustivelObservacoes">Observações</label>
+                    <input type="text" id="combustivelObservacoes" placeholder="Posto, tipo de combustível...">
+                </div>
+                
+                <button class="btn btn-primary" onclick="registrarAbastecimento()">
+                    <span id="abastecimentoText">💾 Registrar Abastecimento</span>
+                    <span id="abastecimentoLoading" class="loading" style="display: none; margin-left: 10px;"></span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Alimentação -->
+        <div id="tab-alimentacao" class="tab-content">
+            <h3>🍽️ Registrar Alimentação</h3>
+            <div id="alimentacaoMessage" class="message"></div>
+            
+            <div class="form-section" style="max-width: 600px; margin: 0 auto;">
+                <div class="meal-selection">
+                    <div class="meal-option">
+                        <label>☕ Café da Manhã</label>
+                        <input type="number" id="alimentacaoCafe" step="0.01" placeholder="0,00" value="0.00" class="form-control">
+                    </div>
+                    
+                    <div class="meal-option">
+                        <label>🍝 Almoço</label>
+                        <input type="number" id="alimentacaoAlmoco" step="0.01" placeholder="0,00" value="0.00" class="form-control">
+                    </div>
+                    
+                    <div class="meal-option">
+                        <label>🍽️ Janta</label>
+                        <input type="number" id="alimentacaoJanta" step="0.01" placeholder="0,00" value="0.00" class="form-control">
+                    </div>
+                </div>
+                
+                <div class="calculations">
+                    <h4>💰 Total das Refeições</h4>
+                    <div class="calculation-row">
+                        <span>Café da Manhã:</span>
+                        <span id="calcCafe">R$ 0,00</span>
+                    </div>
+                    <div class="calculation-row">
+                        <span>Almoço:</span>
+                        <span id="calcAlmoco">R$ 0,00</span>
+                    </div>
+                    <div class="calculation-row">
+                        <span>Janta:</span>
+                        <span id="calcJanta">R$ 0,00</span>
+                    </div>
+                    <div class="calculation-row">
+                        <strong>Custo Total:</strong>
+                        <strong id="calcTotalRefeicoes">R$ 0,00</strong>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="alimentacaoObservacoes">Observações</label>
+                    <input type="text" id="alimentacaoObservacoes" placeholder="Local, detalhes...">
+                </div>
+                
+                <button class="btn btn-primary" onclick="registrarAlimentacao()">
+                    <span id="alimentacaoText">💾 Registrar Alimentação</span>
+                    <span id="alimentacaoLoading" class="loading" style="display: none; margin-left: 10px;"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ CONFIGURAÇÃO: Cole aqui a URL do seu Web App
+        const API_URL = "https://script.google.com/macros/s/AKfycbwMB2527ES0Exv-Mp-WY8ezqakRC8zUp8i0DdDXMzjncocHBc8evGujtoGM2kTEPlRo/exec";
+        
+        // Estado da aplicação
+        let userToken = null;
+        let userInfo = null;
+        let viagensAbertas = [];
+        
+        // ===== FUNÇÕES DE AUTENTICAÇÃO =====
+        
+        async function fazerLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const senha = document.getElementById('loginPassword').value;
+            
+            if (!email || !senha) {
+                showMessage('loginMessage', 'Preencha email e senha', 'error');
+                return;
+            }
+            
+            // Mostrar loading
+            showLoading('loginButtonText', 'loginLoading', 'Entrando...');
+            
+            try {
+                const params = new URLSearchParams({
+                    action: 'login',
+                    email: email,
+                    senha: senha
+                });
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: params.toString()
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    userToken = data.token;
+                    userInfo = data.user;
+                    
+                    // Salva no localStorage
+                    localStorage.setItem('viagem_token', userToken);
+                    localStorage.setItem('viagem_user', JSON.stringify(userInfo));
+                    
+                    showApp();
+                    loadDashboard();
+                    showMessage('loginMessage', 'Login realizado com sucesso!', 'success');
+                } else {
+                    showMessage('loginMessage', data.error || 'Erro no login', 'error');
+                }
+            } catch (error) {
+                showMessage('loginMessage', 'Erro de conexão', 'error');
+            } finally {
+                hideLoading('loginButtonText', 'loginLoading', 'Entrar');
+            }
+        }
+        
+        async function verificarTokenSalvo() {
+            const savedToken = localStorage.getItem('viagem_token');
+            const savedUser = localStorage.getItem('viagem_user');
+            
+            if (savedToken && savedUser) {
+                try {
+                    // Testa o token com uma requisição simples
+                    const testUrl = `${API_URL}?action=getUserInfo&token=${encodeURIComponent(savedToken)}`;
+                    const testResponse = await fetch(testUrl);
+                    const testData = await testResponse.json();
+                    
+                    if (testData.success) {
+                        userToken = savedToken;
+                        userInfo = JSON.parse(savedUser);
+                        showApp();
+                        loadDashboard();
+                        return true;
+                    }
+                } catch (error) {
+                    console.log("Token inválido ou erro de conexão");
+                }
+            }
+            return false;
+        }
+        
+        function logout() {
+            userToken = null;
+            userInfo = null;
+            localStorage.removeItem('viagem_token');
+            localStorage.removeItem('viagem_user');
+            showLogin();
+        }
+        
+        // ===== FUNÇÕES DE NAVEGAÇÃO =====
+        
+        function showLogin() {
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginMessage').innerHTML = '';
+        }
+        
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            // Atualizar informações do usuário
+            if (userInfo) {
+                document.getElementById('userWelcome').textContent = `Bem-vindo, ${userInfo.nome}!`;
+                document.getElementById('userName').textContent = userInfo.nome;
+                document.getElementById('userCar').textContent = `${userInfo.carro} - ${userInfo.placa}`;
+                document.getElementById('userAvatar').textContent = userInfo.nome.charAt(0).toUpperCase();
+            }
+        }
+        
+        function openTab(tabName) {
+            // Esconder todas as abas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remover active de todas as tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar aba selecionada
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            // Ativar tab correspondente
+            const tabElement = document.querySelector(`.tab[onclick="openTab('${tabName}')"]`);
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+            
+            // Carregar dados específicos da aba
+            if (tabName === 'dashboard') {
+                loadDashboard();
+            } else if (tabName === 'viagem') {
+                loadViagensAbertas();
+                carregarUltimoKm();
+            }
+        }
+        
+        // ===== DASHBOARD =====
+        
+        async function loadDashboard() {
+            if (!userToken) return;
+            
+            try {
+                // Carregar dashboard
+                const url = `${API_URL}?action=getDashboard&token=${encodeURIComponent(userToken)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateDashboard(data.dashboard);
+                } else if (data.error && data.error.includes('Token')) {
+                    logout();
+                    showMessage('loginMessage', 'Sessão expirada. Faça login novamente.', 'error');
+                    return;
+                }
+                
+                // Carregar histórico
+                const urlHistorico = `${API_URL}?action=getHistorico&token=${encodeURIComponent(userToken)}`;
+                const responseHistorico = await fetch(urlHistorico);
+                const dataHistorico = await responseHistorico.json();
+                
+                if (dataHistorico.success) {
+                    updateHistorico(dataHistorico.historico);
+                }
+                
+            } catch (error) {
+                console.error('Erro ao carregar dashboard:', error);
+            }
+        }
+        
+        function updateDashboard(dashboard) {
+            if (!dashboard) return;
+            
+            document.getElementById('statViagens').textContent = dashboard.total_viagens || 0;
+            document.getElementById('statKm').textContent = (dashboard.total_km || '0') + ' km';
+            document.getElementById('statCombustivel').textContent = 'R$ ' + (dashboard.total_gasto_combustivel || '0.00');
+            document.getElementById('statAlimentacao').textContent = 'R$ ' + (dashboard.total_gasto_alimentacao || '0.00');
+            
+            // Viagem em andamento
+            if (dashboard.viagem_em_andamento) {
+                const viagem = dashboard.viagem_em_andamento;
+                document.getElementById('viagemAtualContainer').style.display = 'block';
+                document.getElementById('viagemAtualInfo').innerHTML = `
+                    <p><strong>De:</strong> ${viagem.origem || ''}</p>
+                    <p><strong>Para:</strong> ${viagem.destino || ''}</p>
+                    <p><strong>Km Inicial:</strong> ${viagem.km_inicial || 0}</p>
+                `;
+            } else {
+                document.getElementById('viagemAtualContainer').style.display = 'none';
+            }
+        }
+        
+        function updateHistorico(historico) {
+            const container = document.getElementById('historicoViagens');
+            
+            if (!historico || historico.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">Nenhuma viagem finalizada ainda.</p>';
+                return;
+            }
+            
+            let html = '<div style="overflow-x: auto;">';
+            html += '<table>';
+            html += '<thead><tr>';
+            html += '<th>Data</th>';
+            html += '<th>Trajeto</th>';
+            html += '<th>Km Total</th>';
+            html += '</tr></thead><tbody>';
+            
+            historico.forEach(item => {
+                const data = new Date(item.data).toLocaleDateString('pt-BR');
+                html += `<tr>`;
+                html += `<td>${data}</td>`;
+                html += `<td>${item.origem || ''} → ${item.destino || ''}</td>`;
+                html += `<td>${item.km_total || 0} km</td>`;
+                html += `</tr>`;
+            });
+            
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+        
+        // ===== VIAGENS =====
+        
+        async function loadViagensAbertas() {
+            if (!userToken) return;
+            
+            try {
+                const url = `${API_URL}?action=getViagensAbertas&token=${encodeURIComponent(userToken)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    viagensAbertas = data.viagens || [];
+                    updateViagensAbertasUI(data.viagens || []);
+                    updateSelectViagens(data.viagens || []);
+                }
+                
+            } catch (error) {
+                console.error('Erro ao carregar viagens abertas:', error);
+            }
+        }
+        
+        function updateViagensAbertasUI(viagens) {
+            const container = document.getElementById('viagensAbertasContainer');
+            const list = document.getElementById('viagensAbertasList');
+            
+            if (viagens.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'block';
+            
+            let html = '';
+            viagens.forEach(viagem => {
+                html += `
+                    <div class="viagem-item">
+                        <p><strong>Viagem #${viagem.id}</strong></p>
+                        <p>${viagem.cidade_partida} → ${viagem.cidade_destino}</p>
+                        <p>Km Inicial: ${viagem.km_inicial}</p>
+                        <button class="btn" onclick="selecionarViagem(${viagem.id})" 
+                                style="background: #1e3c72; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; margin-top: 10px;">
+                            Finalizar esta viagem
+                        </button>
+                    </div>
+                `;
+            });
+            
+            list.innerHTML = html;
+        }
+        
+        function updateSelectViagens(viagens) {
+            const select = document.getElementById('viagemFinalId');
+            select.innerHTML = '<option value="">Selecione uma viagem...</option>';
+            
+            viagens.forEach(viagem => {
+                const option = document.createElement('option');
+                option.value = viagem.id;
+                option.textContent = `#${viagem.id} - ${viagem.cidade_partida} → ${viagem.cidade_destino} (Km: ${viagem.km_inicial})`;
+                select.appendChild(option);
+            });
+            
+            // Atualizar quando selecionar
+            select.addEventListener('change', function() {
+                const viagemId = this.value;
+                const viagem = viagens.find(v => v.id == viagemId);
+                
+                if (viagem) {
+                    document.getElementById('viagemFinalInfo').style.display = 'block';
+                    document.getElementById('infoOrigem').textContent = viagem.cidade_partida;
+                    document.getElementById('infoDestino').textContent = viagem.cidade_destino;
+                    document.getElementById('infoKmInicial').textContent = viagem.km_inicial;
+                } else {
+                    document.getElementById('viagemFinalInfo').style.display = 'none';
+                }
+            });
+        }
+        
+        async function carregarUltimoKm() {
+            if (!userToken) return;
+            
+            try {
+                const url = `${API_URL}?action=getUltimoKm&token=${encodeURIComponent(userToken)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('viagemKmInicial').value = data.ultimo_km || 0;
+                }
+            } catch (error) {
+                console.error('Erro ao carregar último km:', error);
+            }
+        }
+        
+        async function iniciarViagem() {
+            if (!userToken) {
+                showMessage('viagemMessage', 'Faça login primeiro', 'error');
+                return;
+            }
+            
+            const origem = document.getElementById('viagemOrigem').value.trim();
+            const destino = document.getElementById('viagemDestino').value.trim();
+            const kmInicial = document.getElementById('viagemKmInicial').value;
+            const observacoes = document.getElementById('viagemObservacoes').value.trim();
+            
+            if (!origem || !destino || !kmInicial) {
+                showMessage('viagemMessage', 'Preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+            
+            // Mostrar loading
+            showLoading('iniciarViagemText', 'iniciarViagemLoading', 'Iniciando...');
+            
+            try {
+                const params = new URLSearchParams({
+                    action: 'iniciarViagem',
+                    token: userToken,
+                    cidade_partida: origem,
+                    cidade_destino: destino,
+                    km_inicial: kmInicial,
+                    observacoes: observacoes
+                });
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: params.toString()
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('viagemMessage', data.message, 'success');
+                    
+                    // Limpar formulário
+                    document.getElementById('viagemOrigem').value = '';
+                    document.getElementById('viagemDestino').value = '';
+                    document.getElementById('viagemObservacoes').value = '';
+                    
+                    // Recarregar dados
+                    setTimeout(() => {
+                        loadViagensAbertas();
+                        loadDashboard();
+                        carregarUltimoKm();
+                    }, 1000);
+                } else {
+                    showMessage('viagemMessage', data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('viagemMessage', 'Erro ao iniciar viagem', 'error');
+            } finally {
+                hideLoading('iniciarViagemText', 'iniciarViagemLoading', '🚀 Iniciar Viagem');
+            }
+        }
+        
+        async function finalizarViagem() {
+            if (!userToken) {
+                showMessage('viagemMessage', 'Faça login primeiro', 'error');
+                return;
+            }
+            
+            const viagemId = document.getElementById('viagemFinalId').value;
+            const kmFinal = document.getElementById('viagemKmFinal').value;
+            
+            if (!viagemId || !kmFinal) {
+                showMessage('viagemMessage', 'Selecione uma viagem e informe o km final', 'error');
+                return;
+            }
+            
+            // Mostrar loading
+            showLoading('finalizarViagemText', 'finalizarViagemLoading', 'Finalizando...');
+            
+            try {
+                const params = new URLSearchParams({
+                    action: 'finalizarViagem',
+                    token: userToken,
+                    viagem_id: viagemId,
+                    km_final: kmFinal
+                });
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: params.toString()
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('viagemMessage', data.message + ` (Km Total: ${data.km_total})`, 'success');
+                    
+                    // Limpar formulário
+                    document.getElementById('viagemFinalId').value = '';
+                    document.getElementById('viagemKmFinal').value = '';
+                    document.getElementById('viagemFinalInfo').style.display = 'none';
+                    
+                    // Recarregar dados
+                    setTimeout(() => {
+                        loadViagensAbertas();
+                        loadDashboard();
+                        carregarUltimoKm();
+                    }, 1000);
+                } else {
+                    showMessage('viagemMessage', data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('viagemMessage', 'Erro ao finalizar viagem', 'error');
+            } finally {
+                hideLoading('finalizarViagemText', 'finalizarViagemLoading', '✅ Finalizar Viagem');
+            }
+        }
+        
+        function selecionarViagem(viagemId) {
+            document.getElementById('viagemFinalId').value = viagemId;
+            const event = new Event('change');
+            document.getElementById('viagemFinalId').dispatchEvent(event);
+            document.getElementById('viagemKmFinal').focus();
+        }
+        
+        // ===== COMBUSTÍVEL =====
+        
+        function calcularCombustivel() {
+            const preco = parseFloat(document.getElementById('combustivelPreco').value) || 0;
+            const litros = parseFloat(document.getElementById('combustivelLitros').value) || 0;
+            const custoTotal = preco * litros;
+            
+            document.getElementById('calcPreco').textContent = 'R$ ' + preco.toFixed(3).replace('.', ',');
+            document.getElementById('calcLitros').textContent = litros.toFixed(1).replace('.', ',') + ' L';
+            document.getElementById('calcCustoTotal').textContent = 'R$ ' + custoTotal.toFixed(2).replace('.', ',');
+        }
+        
+        async function registrarAbastecimento() {
+            if (!userToken) {
+                showMessage('combustivelMessage', 'Faça login primeiro', 'error');
+                return;
+            }
+            
+            const preco = document.getElementById('combustivelPreco').value;
+            const litros = document.getElementById('combustivelLitros').value;
+            const observacoes = document.getElementById('combustivelObservacoes').value.trim();
+            
+            if (!preco || !litros) {
+                showMessage('combustivelMessage', 'Preencha preço e litros', 'error');
+                return;
+            }
+            
+            // Mostrar loading
+            showLoading('abastecimentoText', 'abastecimentoLoading', 'Registrando...');
+            
+            try {
+                const params = new URLSearchParams({
+                    action: 'registrarAbastecimento',
+                    token: userToken,
+                    preco_combustivel: preco,
+                    litros_abastecidos: litros,
+                    observacoes: observacoes
+                });
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: params.toString()
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('combustivelMessage', data.message + ` (Total: R$ ${data.resumo?.custo_total || 0})`, 'success');
+                    
+                    // Limpar formulário
+                    document.getElementById('combustivelPreco').value = '';
+                    document.getElementById('combustivelLitros').value = '';
+                    document.getElementById('combustivelObservacoes').value = '';
+                    
+                    // Atualizar cálculos
+                    calcularCombustivel();
+                    
+                    // Atualizar dashboard
+                    setTimeout(() => {
+                        loadDashboard();
+                    }, 1000);
+                } else {
+                    showMessage('combustivelMessage', data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('combustivelMessage', 'Erro ao registrar abastecimento', 'error');
+            } finally {
+                hideLoading('abastecimentoText', 'abastecimentoLoading', '💾 Registrar Abastecimento');
+            }
+        }
+        
+        // ===== ALIMENTAÇÃO =====
+        
+        function calcularAlimentacao() {
+            const cafe = parseFloat(document.getElementById('alimentacaoCafe').value) || 0;
+            const almoco = parseFloat(document.getElementById('alimentacaoAlmoco').value) || 0;
+            const janta = parseFloat(document.getElementById('alimentacaoJanta').value) || 0;
+            const total = cafe + almoco + janta;
+            
+            document.getElementById('calcCafe').textContent = 'R$ ' + cafe.toFixed(2).replace('.', ',');
+            document.getElementById('calcAlmoco').textContent = 'R$ ' + almoco.toFixed(2).replace('.', ',');
+            document.getElementById('calcJanta').textContent = 'R$ ' + janta.toFixed(2).replace('.', ',');
+            document.getElementById('calcTotalRefeicoes').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+        }
+        
+        async function registrarAlimentacao() {
+            if (!userToken) {
+                showMessage('alimentacaoMessage', 'Faça login primeiro', 'error');
+                return;
+            }
+            
+            const cafe = document.getElementById('alimentacaoCafe').value || "0";
+            const almoco = document.getElementById('alimentacaoAlmoco').value || "0";
+            const janta = document.getElementById('alimentacaoJanta').value || "0";
+            const observacoes = document.getElementById('alimentacaoObservacoes').value.trim();
+            
+            // Mostrar loading
+            showLoading('alimentacaoText', 'alimentacaoLoading', 'Registrando...');
+            
+            try {
+                const params = new URLSearchParams({
+                    action: 'registrarAlimentacao',
+                    token: userToken,
+                    cafe_manha: cafe,
+                    almoco: almoco,
+                    janta: janta,
+                    observacoes: observacoes
+                });
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: params.toString()
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('alimentacaoMessage', data.message + ` (Total: R$ ${data.resumo?.custo_total || 0})`, 'success');
+                    
+                    // Limpar formulário
+                    document.getElementById('alimentacaoCafe').value = "0.00";
+                    document.getElementById('alimentacaoAlmoco').value = "0.00";
+                    document.getElementById('alimentacaoJanta').value = "0.00";
+                    document.getElementById('alimentacaoObservacoes').value = '';
+                    
+                    // Atualizar cálculos
+                    calcularAlimentacao();
+                    
+                    // Atualizar dashboard
+                    setTimeout(() => {
+                        loadDashboard();
+                    }, 1000);
+                } else {
+                    showMessage('alimentacaoMessage', data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('alimentacaoMessage', 'Erro ao registrar alimentação', 'error');
+            } finally {
+                hideLoading('alimentacaoText', 'alimentacaoLoading', '💾 Registrar Alimentação');
+            }
+        }
+        
+        // ===== UTILITÁRIOS =====
+        
+        function showMessage(elementId, text, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = text;
+            element.className = `message message-${type}`;
+            element.style.display = 'block';
+            
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+        
+        function showLoading(textElementId, loadingElementId, loadingText) {
+            document.getElementById(textElementId).textContent = loadingText;
+            document.getElementById(loadingElementId).style.display = 'inline-block';
+        }
+        
+        function hideLoading(textElementId, loadingElementId, originalText) {
+            document.getElementById(textElementId).textContent = originalText;
+            document.getElementById(loadingElementId).style.display = 'none';
+        }
+        
+        // ===== INICIALIZAÇÃO =====
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Formulário de login
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                fazerLogin();
+            });
+            
+            // Cálculos em tempo real - Combustível
+            document.getElementById('combustivelPreco').addEventListener('input', calcularCombustivel);
+            document.getElementById('combustivelLitros').addEventListener('input', calcularCombustivel);
+            
+            // Cálculos em tempo real - Alimentação
+            document.getElementById('alimentacaoCafe').addEventListener('input', calcularAlimentacao);
+            document.getElementById('alimentacaoAlmoco').addEventListener('input', calcularAlimentacao);
+            document.getElementById('alimentacaoJanta').addEventListener('input', calcularAlimentacao);
+            
+            // Inicializar cálculos
+            calcularCombustivel();
+            calcularAlimentacao();
+            
+            // Tentar restaurar sessão
+            setTimeout(async () => {
+                const tokenValido = await verificarTokenSalvo();
+                if (!tokenValido) {
+                    showLogin();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>
